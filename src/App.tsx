@@ -211,6 +211,10 @@ export default function App() {
     setEvidence(prev => [newEv, ...prev]);
   };
 
+  const handleUpdateAdConfig = (updatedConfig: ADConfig) => {
+    setAdConfig(updatedConfig);
+  };
+
   // Switch tabs programmatically
   const handleNavigate = (tab: string) => {
     setActiveTab(tab);

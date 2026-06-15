@@ -521,7 +521,7 @@ export default function SystemSettings({
       </div>
 
       {/* 📥 مرکز دانلود فایل‌های نمونه بارگذاری گروهی / Bulk Upload Templates Download Center */}
-      <div className="bg-gradient-to-br from-indigo-900 to-slate-900 border border-slate-800 text-white rounded-2xl p-6 shadow-md relative overflow-hidden">
+      <div className="bg-gradient-to-br from-indigo-900 to-slate-900 border border-slate-800 text-white rounded-2xl p-6 shadow-md relative overflow-hidden" id="bulk-templates-container">
         <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none"></div>
         <div className="absolute bottom-0 left-0 w-48 h-48 bg-emerald-500/5 rounded-full blur-3xl -ml-20 -mb-10 pointer-events-none"></div>
         

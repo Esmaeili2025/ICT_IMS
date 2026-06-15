@@ -437,10 +437,10 @@ export default function InfrastructureNetwork({
                         <span className="text-[9px] text-slate-500">Store: {vm.datastore || 'default-SAN'}</span>
                       </td>
                       <td className="py-2.5 px-2">
-                        <span className={`inline-flex items-center gap-1 text-[9px] font-bold px-1.5 py-0.5 rounded ${
-                          vm.status === 'RUNNING' ? 'bg-emerald-950/60 text-emerald-400' : 'bg-slate-950 text-slate-450'
+                        <span className={`inline-flex items-center gap-1 text-[9px] font-bold px-1.5 py-0.5 rounded border ${
+                          vm.status === 'RUNNING' ? 'bg-emerald-500/20 text-emerald-500 border-emerald-500/10' : 'bg-rose-500/20 text-rose-500 border-rose-500/10'
                         }`}>
-                          <span className={`w-1 h-1 rounded-full ${vm.status === 'RUNNING' ? 'bg-emerald-450 animate-pulse' : 'bg-slate-400'}`}></span>
+                          <span className={`w-1 h-1 rounded-full ${vm.status === 'RUNNING' ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'}`}></span>
                           {vm.status}
                         </span>
                       </td>

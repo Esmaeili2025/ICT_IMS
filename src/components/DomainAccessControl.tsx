@@ -73,11 +73,13 @@ export default function DomainAccessControl({
   const [editMfa, setEditMfa] = useState(false);
   const [editStatus, setEditStatus] = useState<'ACTIVE' | 'DISABLED'>('ACTIVE');
 
+  // Portal Operator editing modular states
+  const [editingOperator, setEditingOperator] = useState<PortalUser | null>(null);
+  const [editOpFullName, setEditOpFullName] = useState('');
+  const [editOpUsername, setEditOpUsername] = useState('');
+  const [editOpRole, setEditOpRole] = useState<'ADMIN' | 'MANAGER' | 'EXPERT'>('EXPERT');
+
   const startEditingUser = (user: ADUser) => {
-    if (currentUser.role === 'MANAGER') {
-      alert(isPersian ? 'خطا: شما سطح دسترسی بازبین ممیزی (مدیر) دارید و مجاز به ویرایش پرسنل نیستید.' : 'Error: Managers reside in read-only audit roles.');
-      return;
-    }
     setEditingUser(user);
     setEditFullName(user.fullName);
     setEditUsername(user.username);
@@ -103,6 +105,38 @@ export default function DomainAccessControl({
     });
     setEditingUser(null);
     alert(isPersian ? 'اطلاعات پرسنل در دایرکتوری با موفقیت اصلاح شد.' : 'Personnel Active Directory properties overridden successfully.');
+  };
+
+  const startEditingOperator = (op: PortalUser) => {
+    setEditingOperator(op);
+    setEditOpFullName(op.fullName);
+    setEditOpUsername(op.username);
+    setEditOpRole(op.role);
+  };
+
+  const saveOperatorEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingOperator) return;
+
+    onSetOperators(prev => prev.map(o => o.username === editingOperator.username ? {
+      username: editOpUsername.trim().toLowerCase(),
+      fullName: editOpFullName.trim(),
+      role: editOpRole
+    } : o));
+
+    setEditingOperator(null);
+    alert(isPersian ? 'مشخصات کاربر پرتال با موفقیت به روز رسانی شد.' : 'Portal user properties updated successfully.');
+  };
+
+  const handleDeleteOperator = (usernameToDelete: string) => {
+    if (usernameToDelete === currentUser.username) {
+      alert(isPersian ? 'خطا: شما نمی‌توانید حساب کاربری فعال خودتان را حذف نمایید.' : 'Error: You cannot delete your current session account.');
+      return;
+    }
+    if (confirm(isPersian ? `آیا از حذف دائم حساب کاربر پرتال (${usernameToDelete}) اطمینان دارید؟` : `Are you sure you want to permanently delete portal user (${usernameToDelete})?`)) {
+      onSetOperators(prev => prev.filter(o => o.username !== usernameToDelete));
+      alert(isPersian ? 'حساب کاربر پرتال با موفقیت حذف شد.' : 'Portal user account deleted successfully.');
+    }
   };
 
   const handleToggleConfigForm = () => {
@@ -259,7 +293,8 @@ export default function DomainAccessControl({
                     <th className="py-2.5 px-3 text-right">{isPersian ? 'نام کامل' : 'Full Name'}</th>
                     <th className="py-2.5 px-3 text-right">{isPersian ? 'شناسه (ایمیل)' : 'Username / Email'}</th>
                     <th className="py-2.5 px-3 text-right">{isPersian ? 'دسترسی امنیتی اختصاص یافته' : 'System Role Assignment'}</th>
-                    <th className="py-2.5 px-3 text-right">{isPersian ? 'امکانات' : 'Status'}</th>
+                    <th className="py-2.5 px-3 text-right">{isPersian ? 'وضعیت' : 'Status'}</th>
+                    <th className="py-2.5 px-3 text-center">{isPersian ? 'عملیات' : 'Actions'}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -300,6 +335,26 @@ export default function DomainAccessControl({
                             <span className="text-green-400">● {isPersian ? 'فعال' : 'Online'}</span>
                           )}
                         </span>
+                      </td>
+                      <td className="py-3 px-3 text-center">
+                        <div className="flex items-center justify-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => startEditingOperator(op)}
+                            className="p-1 text-indigo-400 hover:text-white hover:bg-slate-800 rounded transition cursor-pointer"
+                            title={isPersian ? 'ویرایش کاربر پرتال' : 'Edit Portal Operator'}
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteOperator(op.username)}
+                            className="p-1 text-red-500 hover:text-red-450 hover:bg-slate-800 rounded transition cursor-pointer"
+                            title={isPersian ? 'حذف کاربر پرتال' : 'Delete Portal Operator'}
+                          >
+                            <Trash2 className="w-3.5 h-3.5 text-red-500 hover:text-red-450" />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -612,10 +667,6 @@ export default function DomainAccessControl({
                         </button>
                         <button
                           onClick={() => {
-                            if (currentUser.role === 'MANAGER') {
-                              alert(isPersian ? 'خطا: مدیر فاقد دسترسی حذف است.' : 'Error: Managers cannot delete entries.');
-                              return;
-                            }
                             if (confirm(isPersian ? `آیا از حذف دائم حساب ${u.fullName} از Active Directory اطمینان دارید؟` : `Remove ${u.fullName} from directory?`)) {
                               onDeleteUser(u.id);
                               alert(isPersian ? 'پرسنل مربوطه از دایره دامین خارج شد.' : 'User deleted.');
@@ -822,6 +873,80 @@ export default function DomainAccessControl({
                 <button
                   type="button"
                   onClick={() => setEditingUser(null)}
+                  className="px-4 py-2 bg-slate-800 hover:bg-slate-755 text-slate-300 font-semibold rounded-xl text-xs transition cursor-pointer"
+                >
+                  {isPersian ? 'انصراف' : 'Cancel'}
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 bg-indigo-600 hover:bg-indigo-550 text-white font-semibold rounded-xl text-xs transition cursor-pointer"
+                >
+                  {isPersian ? 'ذخیره تغییرات' : 'Commit Changes'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* 4. Edit Portal Operator overlay modal */}
+      {editingOperator && (
+        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fade-in" dir={isPersian ? 'rtl' : 'ltr'}>
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl max-w-md w-full space-y-4 text-right">
+            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
+              <h3 className="text-sm font-bold text-slate-200 flex items-center gap-2">
+                <Edit3 className="w-5 h-5 text-indigo-400" />
+                {isPersian ? 'ویرایش اطلاعات کاربر پرتال داخلی' : 'Edit Portal Operator Profile'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setEditingOperator(null)}
+                className="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-white transition cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={saveOperatorEdit} className="space-y-3.5">
+              <div className="space-y-1">
+                <label className="text-xs text-slate-400 block text-right">{isPersian ? 'نام و نام خانوادگی' : 'Full Name'}</label>
+                <input
+                  type="text"
+                  required
+                  value={editOpFullName}
+                  onChange={(e) => setEditOpFullName(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 focus:border-indigo-500 font-sans outline-none text-right"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs text-slate-400 block text-right">{isPersian ? 'شناسه (ایمیل)' : 'Username / Email'}</label>
+                <input
+                  type="text"
+                  required
+                  value={editOpUsername}
+                  onChange={(e) => setEditOpUsername(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 focus:border-indigo-500 font-mono outline-none text-right"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs text-slate-400 block text-right">{isPersian ? 'دسترسی امنیتی اختصاص یافته' : 'System Role Assignment'}</label>
+                <select
+                  value={editOpRole}
+                  onChange={(e) => setEditOpRole(e.target.value as any)}
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 focus:border-indigo-500 font-sans outline-none"
+                >
+                  <option value="ADMIN">{isPersian ? 'ادمین (دسترسی کامل)' : 'Admin (Full Access)'}</option>
+                  <option value="EXPERT">{isPersian ? 'کارشناس (دسترسی ثبت داده)' : 'Expert (Write Access)'}</option>
+                  <option value="MANAGER">{isPersian ? 'مدیر (فقط بازدید)' : 'Manager (Read-only)'}</option>
+                </select>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setEditingOperator(null)}
                   className="px-4 py-2 bg-slate-800 hover:bg-slate-755 text-slate-300 font-semibold rounded-xl text-xs transition cursor-pointer"
                 >
                   {isPersian ? 'انصراف' : 'Cancel'}

@@ -249,3 +249,115 @@ body {
   color: #4f46e5 !important;
 }
 
+/* ==========================================
+   DARK BACKGROUND & BUTTON TEXT CONTRAST FIX
+   ========================================== */
+
+/* Buttons with dark or colored backgrounds MUST have white/light text and readable icons */
+#main-work-canvas button.bg-slate-800,
+#main-work-canvas button.bg-slate-800 *,
+#main-work-canvas button.bg-slate-755,
+#main-work-canvas button.bg-slate-755 *,
+#main-work-canvas button.bg-slate-700,
+#main-work-canvas button.bg-slate-700 *,
+#main-work-canvas button.bg-slate-850,
+#main-work-canvas button.bg-slate-850 *,
+#main-work-canvas button.bg-slate-900,
+#main-work-canvas button.bg-slate-900 *,
+#main-work-canvas button.bg-slate-950,
+#main-work-canvas button.bg-slate-950 *,
+#main-work-canvas button.bg-indigo-600,
+#main-work-canvas button.bg-indigo-600 *,
+#main-work-canvas button.bg-indigo-600\/90,
+#main-work-canvas button.bg-indigo-600\/90 *,
+#main-work-canvas button.bg-indigo-500,
+#main-work-canvas button.bg-indigo-500 *,
+#main-work-canvas button.bg-indigo-650,
+#main-work-canvas button.bg-indigo-650 *,
+#main-work-canvas button.bg-indigo-700,
+#main-work-canvas button.bg-indigo-700 *,
+#main-work-canvas button.bg-emerald-600,
+#main-work-canvas button.bg-emerald-600 *,
+#main-work-canvas button.bg-emerald-700,
+#main-work-canvas button.bg-emerald-700 *,
+#main-work-canvas button.bg-rose-600,
+#main-work-canvas button.bg-rose-600 *,
+#main-work-canvas button.bg-rose-500,
+#main-work-canvas button.bg-rose-500 *,
+#main-work-canvas button.bg-red-650,
+#main-work-canvas button.bg-red-650 *,
+#main-work-canvas button.bg-red-600,
+#main-work-canvas button.bg-red-600 *,
+#main-work-canvas button.bg-amber-600,
+#main-work-canvas button.bg-amber-600 * {
+  color: #ffffff !important;
+}
+
+/* <a> tags with buttons styling */
+#main-work-canvas a.bg-indigo-600,
+#main-work-canvas a.bg-indigo-600 *,
+#main-work-canvas a.bg-slate-800,
+#main-work-canvas a.bg-slate-800 * {
+  color: #ffffff !important;
+}
+
+/* Precise high-contrast styling for the bulk templates card container */
+#bulk-templates-container {
+  background-image: linear-gradient(to bottom right, #312e81, #1e1b4b) !important; /* Rich Dark Indigo-900 to Indigo-950 */
+}
+
+/* Make bulk templates card headers and descriptions bright white/light-slate */
+#bulk-templates-container h3,
+#bulk-templates-container h3 *,
+#bulk-templates-container p:not(.text-slate-100) {
+  color: #e2e8f0 !important;
+}
+
+/* Make bulk templates card main title absolute white */
+#bulk-templates-container h3 {
+  color: #ffffff !important;
+}
+
+/* Sub-cards inside the bulk templates block (which get styled light-theme) must have crisp dark text */
+#bulk-templates-container .bg-slate-950\/50 {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+}
+
+#bulk-templates-container .bg-slate-950\/50 p.text-slate-100 {
+  color: #0f172a !important; /* Bold Dark Indigo/Slate main text */
+  font-weight: 700 !important;
+}
+
+#bulk-templates-container .bg-slate-950\/50 p.text-slate-400 {
+  color: #64748b !important; /* Subtle gray subtitle text */
+}
+
+/* Keep the inner download buttons inside those white grid sub-cards high contrast (white text) */
+#bulk-templates-container .bg-slate-950\/50 button.bg-indigo-600\/90,
+#bulk-templates-container .bg-slate-950\/50 button.bg-indigo-600\/90 *,
+#bulk-templates-container .bg-slate-950\/50 button.bg-slate-800,
+#bulk-templates-container .bg-slate-950\/50 button.bg-slate-800 * {
+  color: #ffffff !important;
+}
+
+/* Specific buttons inside lists should have white text */
+#main-work-canvas button[id^="btn-bak-sw-"],
+#main-work-canvas button[id^="btn-bak-sw-"] *,
+#main-work-canvas button[id^="btn-dril-"],
+#main-work-canvas button[id^="btn-dril-"] *,
+#main-work-canvas button[id^="btn-vm-toggle-"],
+#main-work-canvas button[id^="btn-vm-toggle-"] * {
+  color: #ffffff !important;
+}
+
+#main-work-canvas #btn-export-assets,
+#main-work-canvas #btn-export-assets *,
+#main-work-canvas button#btn-add-asset,
+#main-work-canvas button#btn-add-asset *,
+#main-work-canvas button#btn-sync-ad,
+#main-work-canvas button#btn-sync-ad * {
+  color: #ffffff !important;
+}
+
