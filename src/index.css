@@ -1,0 +1,251 @@
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Vazirmatn", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #f0f2f5;
+  color: #1e293b;
+}
+
+/* RTL layout helpers */
+[dir="rtl"] .font-mono {
+  direction: ltr;
+  display: inline-block;
+}
+
+/* Custom scrollbars for corporate views */
+.scrollbar-thin::-webkit-scrollbar {
+  width: 5px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* ==========================================
+   HIGH-DENSITY LIGHT DESIGN THEME OVERRIDES
+   ========================================== */
+
+/* Root / Canvas background container styles */
+#applet-root, #main-work-canvas {
+  background-color: #f0f2f5 !important;
+  color: #1e293b !important;
+}
+
+/* Cards & Panel Overrides */
+#main-work-canvas .bg-slate-900,
+#main-work-canvas .bg-slate-950,
+#main-work-canvas .bg-indigo-950\/20,
+#main-work-canvas .bg-teal-950\/20,
+#main-work-canvas .bg-amber-950\/20,
+#main-work-canvas .bg-rose-950\/20,
+#main-work-canvas .bg-emerald-950\/20,
+#main-work-canvas .bg-slate-950\/80,
+#main-work-canvas .bg-slate-900\/80,
+#main-work-canvas .bg-slate-950\/60,
+#main-work-canvas .bg-slate-950\/50,
+#main-work-canvas .bg-slate-900\/50,
+#main-work-canvas .bg-slate-900\/60,
+#main-work-canvas .bg-slate-900\/70,
+#main-work-canvas .bg-indigo-950\/50,
+#main-work-canvas .bg-slate-950\/90 {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  color: #1e293b !important;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Form inputs & inputs overrides */
+#main-work-canvas input,
+#main-work-canvas select,
+#main-work-canvas textarea {
+  background-color: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #1e293b !important;
+  border-radius: 0.375rem !important; /* rounded-md */
+}
+
+#main-work-canvas input::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* High-contrast labels */
+#main-work-canvas label {
+  color: #334155 !important;
+  font-weight: 500 !important;
+}
+
+/* Typography elements */
+#main-work-canvas h1,
+#main-work-canvas h2,
+#main-work-canvas h3,
+#main-work-canvas h4,
+#main-work-canvas h5 {
+  color: #1e293b !important;
+  font-weight: 700 !important;
+}
+
+/* Global text contrast correction */
+#main-work-canvas .text-slate-100,
+#main-work-canvas .text-slate-200,
+#main-work-canvas .text-slate-300,
+#main-work-canvas .text-white,
+#main-work-canvas .text-stone-100,
+#main-work-canvas .text-stone-200 {
+  color: #1e293b !important;
+}
+
+#main-work-canvas .text-slate-400,
+#main-work-canvas .text-slate-500,
+#main-work-canvas .text-indigo-200,
+#main-work-canvas .text-teal-200,
+#main-work-canvas .text-amber-200 {
+  color: #64748b !important;
+}
+
+/* Badges / High-contrast highlights */
+#main-work-canvas .text-indigo-400,
+#main-work-canvas .text-indigo-300,
+#main-work-canvas .text-indigo-500 {
+  color: #4f46e5 !important;
+}
+
+#main-work-canvas .text-teal-400,
+#main-work-canvas .text-teal-300,
+#main-work-canvas .text-teal-500 {
+  color: #0d9488 !important;
+}
+
+#main-work-canvas .text-amber-400,
+#main-work-canvas .text-amber-300,
+#main-work-canvas .text-amber-500 {
+  color: #d97706 !important;
+}
+
+#main-work-canvas .text-emerald-400,
+#main-work-canvas .text-emerald-300,
+#main-work-canvas .text-emerald-500 {
+  color: #059669 !important;
+}
+
+#main-work-canvas .text-rose-400,
+#main-work-canvas .text-rose-300,
+#main-work-canvas .text-rose-500 {
+  color: #dc2626 !important;
+}
+
+#main-work-canvas .bg-indigo-500\/10,
+#main-work-canvas .bg-indigo-600\/10,
+#main-work-canvas .bg-indigo-600\/20,
+#main-work-canvas .bg-indigo-500\/20 {
+  background-color: #e0e7ff !important;
+  color: #4f46e5 !important;
+  border: 1px solid #c7d2fe !important;
+}
+
+#main-work-canvas .bg-amber-500\/10,
+#main-work-canvas .bg-amber-600\/10,
+#main-work-canvas .bg-amber-500\/20 {
+  background-color: #fef3c7 !important;
+  color: #b45309 !important;
+  border: 1px solid #fde68a !important;
+}
+
+#main-work-canvas .bg-rose-500\/10,
+#main-work-canvas .bg-rose-600\/10,
+#main-work-canvas .bg-rose-500\/20 {
+  background-color: #fee2e2 !important;
+  color: #b91c1c !important;
+  border: 1px solid #fca5a5 !important;
+}
+
+#main-work-canvas .bg-emerald-500\/10,
+#main-work-canvas .bg-emerald-600\/10,
+#main-work-canvas .bg-emerald-500\/20 {
+  background-color: #d1fae5 !important;
+  color: #047857 !important;
+  border: 1px solid #a7f3d0 !important;
+}
+
+/* Layout lines */
+#main-work-canvas .border-slate-800,
+#main-work-canvas .border-slate-800\/80,
+#main-work-canvas .border-slate-800\/60,
+#main-work-canvas .border-slate-900,
+#main-work-canvas .border-slate-900\/50,
+#main-work-canvas .border-slate-850 {
+  border-color: #e2e8f0 !important;
+}
+
+/* High Density Compact Tables list styling */
+#main-work-canvas table thead,
+#main-work-canvas table thead tr,
+#main-work-canvas table thead th {
+  background-color: #f8fafc !important;
+  color: #475569 !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  border-bottom: 2px solid #e2e8f0 !important;
+}
+
+#main-work-canvas table tbody tr {
+  background-color: #ffffff !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+}
+
+#main-work-canvas table tbody tr:hover {
+  background-color: #f8fafc !important;
+}
+
+#main-work-canvas table tbody td {
+  padding-top: 0.5rem !important;
+  padding-bottom: 0.5rem !important;
+  font-size: 11px !important;
+  color: #334155 !important;
+}
+
+/* Network logs feed & AD items lists styling */
+#main-work-canvas .divide-slate-800 > *,
+#main-work-canvas .divide-slate-900 > * {
+  border-color: #e2e8f0 !important;
+}
+
+/* Fix compliance score dial background path */
+#main-work-canvas svg circle[stroke="#1e293b"] {
+  stroke: #e2e8f0 !important;
+}
+
+/* Fix specific matrix block items in risk matrices */
+#main-work-canvas .grid-cols-5.gap-1.base-matrix-cell {
+  background-color: transparent !important;
+}
+
+/* Redefine risk heatmap matrix base cell overrides so they are distinct in light theme */
+#main-work-canvas .bg-slate-850 {
+  background-color: #e2e8f0 !important;
+  color: #475569 !important;
+}
+#main-work-canvas .bg-slate-850:hover {
+  background-color: #cbd5e1 !important;
+}
+#main-work-canvas .text-slate-400 {
+  color: #475569 !important;
+}
+#main-work-canvas .text-slate-500 {
+  color: #64748b !important;
+}
+#main-work-canvas .text-indigo-400 {
+  color: #4f46e5 !important;
+}
+

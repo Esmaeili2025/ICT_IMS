@@ -1,0 +1,6 @@
+{
+  "name": "IT Department & IMS Audit Management Portal",
+  "description": "Enterprise-grade Right-to-Left (RTL) IT Asset Management, Infrastructure, and ISO 9001/27001 IMS Audit Compliance Workspace",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
