@@ -13,6 +13,7 @@ interface DomainAccessControlProps {
   t: Translations;
   isPersian: boolean;
   users: ADUser[];
+  onSetUsers?: (users: ADUser[]) => void;
   onAddUser: (user: ADUser) => void;
   onUpdateUser: (updatedUser: ADUser) => void;
   onDeleteUser: (id: string) => void;
@@ -29,6 +30,7 @@ export default function DomainAccessControl({
   t,
   isPersian,
   users,
+  onSetUsers,
   onAddUser,
   onUpdateUser,
   onDeleteUser,
@@ -176,11 +178,17 @@ export default function DomainAccessControl({
       const response = await fetch('/api/ad/sync', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ initiator: 'Admin Panel WebUI' })
+        body: JSON.stringify({ 
+          initiator: 'Admin Panel WebUI',
+          adConfig: adConfig
+        })
       });
       const result = await response.json();
       if (result.success && result.logs) {
         onTriggerSync(result.logs);
+        if (result.users && onSetUsers) {
+          onSetUsers(result.users);
+        }
       }
     } catch (error) {
       console.error("AD Sync Trigger Failure:", error);

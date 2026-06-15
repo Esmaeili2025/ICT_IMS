@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   ShieldCheck, Database, Users, Server, Network, 
   Archive, FileCheck, AlertTriangle, FileText, 
@@ -126,6 +126,78 @@ export default function App() {
     pwMinLength: 12,
     mfaEnforced: true,
   });
+
+  const [dbLoaded, setDbLoaded] = useState(false);
+
+  // 1. Initial State Database Load
+  useEffect(() => {
+    const loadDatabase = async () => {
+      try {
+        const response = await fetch('/api/db/load');
+        const result = await response.json();
+        if (result.success && result.data) {
+          const d = result.data;
+          if (Array.isArray(d.assets)) setAssets(d.assets);
+          if (Array.isArray(d.users)) setUsers(d.users);
+          if (Array.isArray(d.vms)) setVms(d.vms);
+          if (Array.isArray(d.backups)) setBackups(d.backups);
+          if (Array.isArray(d.risks)) setRisks(d.risks);
+          if (Array.isArray(d.nonconformities)) setNonconformities(d.nonconformities);
+          if (Array.isArray(d.tickets)) setTickets(d.tickets);
+          if (Array.isArray(d.documents)) setDocuments(d.documents);
+          if (Array.isArray(d.training)) setTraining(d.training);
+          if (Array.isArray(d.evidence)) setEvidence(d.evidence);
+          if (Array.isArray(d.hosts)) setHosts(d.hosts);
+          if (d.adConfig) setAdConfig(d.adConfig);
+          if (Array.isArray(d.operators)) setOperators(d.operators);
+        }
+      } catch (err) {
+        console.error("Failed to load initial database state:", err);
+      } finally {
+        setDbLoaded(true);
+      }
+    };
+    loadDatabase();
+  }, []);
+
+  // 2. Automated Key Database Multi-State Sync Trigger (Debounced Save)
+  useEffect(() => {
+    if (!dbLoaded) return;
+    
+    const saveDatabase = async () => {
+      try {
+        await fetch('/api/db/save', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            data: {
+              assets,
+              users,
+              vms,
+              backups,
+              risks,
+              nonconformities,
+              tickets,
+              documents,
+              training,
+              evidence,
+              hosts,
+              adConfig,
+              operators
+            }
+          })
+        });
+      } catch (err) {
+        console.error("Failed to automatically synchronize database changes:", err);
+      }
+    };
+    
+    const timeoutId = setTimeout(saveDatabase, 200);
+    return () => clearTimeout(timeoutId);
+  }, [
+    dbLoaded, assets, users, vms, backups, risks, nonconformities, 
+    tickets, documents, training, evidence, hosts, adConfig, operators
+  ]);
 
   // Choose dictionary translation based on active language state
   const t: Translations = isPersian ? farsiTranslations : englishTranslations;
@@ -381,6 +453,7 @@ export default function App() {
               t={t} 
               isPersian={isPersian} 
               users={users}
+              onSetUsers={setUsers}
               onAddUser={handleAddUser}
               onUpdateUser={handleUpdateUser}
               onDeleteUser={handleDeleteUser}

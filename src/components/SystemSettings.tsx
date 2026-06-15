@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { 
   Download, Upload, Settings, RefreshCw, FileSpreadsheet, 
-  Check, AlertCircle, FileJson, Trash2, Image, ShieldAlert 
+  Check, AlertCircle, FileJson, Trash2, Image, ShieldAlert, Database 
 } from 'lucide-react';
 import { ITAsset, ADUser, VirtualMachine, BackupJob, RiskRegisterItem, NonConformity, PolicyDocument, ITSMTicket, TrainingRecord, EvidenceFile } from '../types';
 
@@ -56,6 +56,28 @@ export default function SystemSettings({
   const [importType, setImportType] = useState<'JSON' | 'CSV'>('CSV');
   const [importStatus, setImportStatus] = useState<{ success?: boolean; message?: string } | null>(null);
   const [backupStatus, setBackupStatus] = useState<string | null>(null);
+  
+  // Database connection check states
+  const [testingDb, setTestingDb] = useState(false);
+  const [testDbResult, setTestDbResult] = useState<any>(null);
+
+  const handleTestDbConnection = async () => {
+    setTestingDb(true);
+    setTestDbResult(null);
+    try {
+      const response = await fetch('/api/db/test');
+      const result = await response.json();
+      setTestDbResult(result);
+    } catch (err: any) {
+      setTestDbResult({
+        success: false,
+        status: "DISCONNECTED",
+        error: err.message
+      });
+    } finally {
+      setTimeout(() => setTestingDb(false), 600);
+    }
+  };
   
   const logoInputRef = useRef<HTMLInputElement>(null);
   const backupInputRef = useRef<HTMLInputElement>(null);
@@ -705,6 +727,70 @@ export default function SystemSettings({
                 <span>{backupStatus}</span>
               </div>
             )}
+          </div>
+
+          {/* Part C: Database Connection Status Tester */}
+          <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm space-y-3">
+            <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5 border-b border-gray-100 pb-2.5">
+              <Database className="w-4 h-4 text-indigo-600 animate-pulse" />
+              {isPersian ? 'تست و عیب‌یابی اتصال سرور به دیتابیس اصلی' : 'Database Connection Diagnostics'}
+            </h3>
+
+            <p className="text-[11px] text-gray-500 leading-relaxed font-sans">
+              {isPersian 
+                ? 'با فشردن دکمه زیر می‌توانید صحت پایداری اتصال و سرعت پاسخ‌دهی موتور پایگاه داده اصلی (Persisted Block Store-IMS Engine) را عیب‌یابی و آزمایش کنید.'
+                : 'Test connectivity logs, read-write cycle speed, and storage file sizes on our sandboxed persistent file database engine.'}
+            </p>
+
+            {testDbResult && (
+              <div className={`p-3 rounded-xl border text-xs space-y-1.5 leading-relaxed ${
+                testDbResult.success 
+                  ? 'bg-emerald-50 border-emerald-100/60 text-emerald-850' 
+                  : 'bg-rose-50 border-rose-100 text-rose-850'
+              }`}>
+                <div className="flex items-center gap-1.5 font-bold">
+                  <div className={`w-2 h-2 rounded-full ${testDbResult.success ? 'bg-emerald-500 animate-ping' : 'bg-rose-500'}`}></div>
+                  <span className="font-sans">
+                    {isPersian 
+                      ? (testDbResult.success ? 'پایگاه داده: متصل (عملیاتی)' : 'پایگاه داده: قطع ارتباط!')
+                      : `Status: ${testDbResult.status}`}
+                  </span>
+                </div>
+                {testDbResult.success ? (
+                  <div className="text-[10px] space-y-1 font-mono text-left" dir="ltr">
+                    <div className="grid grid-cols-2 gap-x-2 gap-y-1 border-t border-emerald-100/50 pt-1 text-[9px] text-emerald-800">
+                      <p><strong>Latency:</strong> {testDbResult.latency}</p>
+                      <p><strong>Engine:</strong> JSON Core Store</p>
+                      <p><strong>Store Size:</strong> {testDbResult.fileSize}</p>
+                      <p><strong>Ping Status:</strong> OK (200)</p>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-[10px] text-rose-600">{testDbResult.error || 'Unknown Connection Failure'}</p>
+                )}
+                {testDbResult.success && isPersian && (
+                  <p className="text-[9px] text-emerald-700/80 mt-1 pt-1 border-t border-emerald-100/30 leading-snug font-sans text-right">
+                    ✓ ارتباط خواندن و نوشتن موازی با آدرس <code className="font-mono bg-emerald-100/40 px-1 py-0.5 rounded text-[8px]">{testDbResult.dbPath}</code> با موفقیت تایید شد.
+                  </p>
+                )}
+              </div>
+            )}
+
+            <button
+              onClick={handleTestDbConnection}
+              disabled={testingDb}
+              type="button"
+              className={`w-full py-2.5 font-bold text-xs rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer ${
+                testingDb 
+                  ? 'bg-slate-100 text-slate-400 cursor-wait' 
+                  : 'bg-slate-900 hover:bg-slate-850 text-white'
+              }`}
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${testingDb ? 'animate-spin' : ''}`} />
+              {testingDb 
+                ? (isPersian ? 'در حال برقراری ارتباط با پورت دیتابیس...' : 'Benchmarking latency...') 
+                : (isPersian ? 'تست پایداری ارتباط با دیتابیس' : 'Run DB Access Diagnostic')}
+            </button>
           </div>
 
         </div>
