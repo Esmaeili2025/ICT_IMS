@@ -13,7 +13,7 @@ import {
   ITSM_TICKETS, TRAINING_PLANS, AUDIT_EVIDENCE, INITIAL_AUDIT_PLANS
 } from './data/mockData';
 
-import { ITAsset, ADUser, VirtualMachine, BackupJob, RiskRegisterItem, NonConformity, PolicyDocument, ITSMTicket, TrainingRecord, EvidenceFile } from './types';
+import { ITAsset, ADUser, VirtualMachine, BackupJob, RiskRegisterItem, NonConformity, PolicyDocument, ITSMTicket, TrainingRecord, EvidenceFile, HostServer, ADConfig } from './types';
 
 // Importing our custom modular sub-components
 import Dashboard from './components/Dashboard';
@@ -88,12 +88,55 @@ export default function App() {
   const [evidence, setEvidence] = useState<EvidenceFile[]>(AUDIT_EVIDENCE);
   const [syncAdLogs, setSyncAdLogs] = useState<string[]>([]);
 
+  // Physical Host Servers state
+  const [hosts, setHosts] = useState<HostServer[]>([
+    {
+      id: 'host-1',
+      name: 'HPE DL380 Gen10',
+      rackLocation: 'Rack unit 12',
+      isPrimary: true,
+      statusType: 'PRIMARY',
+      cpuCoresUsed: 40,
+      cpuCoresTotal: 56,
+      ramGbUsed: 412,
+      ramGbTotal: 512,
+      statusMessage: 'Hosts 7 critical database and Active Directory vSphere environments',
+    },
+    {
+      id: 'host-2',
+      name: 'HPE DL380 Gen7',
+      rackLocation: 'Rack unit 16',
+      isPrimary: false,
+      statusType: 'WARNING',
+      cpuCoresUsed: 14,
+      cpuCoresTotal: 24,
+      ramGbUsed: 88,
+      ramGbTotal: 128,
+      statusMessage: 'Hardware warranty expired. Recommended to restrict to replica & test labs.',
+    }
+  ]);
+
+  // AD/LDAP Access and Security Configuration parameters
+  const [adConfig, setAdConfig] = useState<ADConfig>({
+    ldapHost: '192.168.30.2',
+    ldapPort: '389',
+    baseDn: 'DC=azarestan,DC=co',
+    bindUsername: 'LDAP_Sync_Service',
+    domainFqdn: 'azarestan.co',
+    pwMinLength: 12,
+    mfaEnforced: true,
+  });
+
   // Choose dictionary translation based on active language state
   const t: Translations = isPersian ? farsiTranslations : englishTranslations;
 
   // Global State Mutators
   const handleAddAsset = (newAsset: ITAsset) => {
     setAssets(prev => [newAsset, ...prev]);
+  };
+
+  const handleUpdateAsset = (updatedAsset: ITAsset) => {
+    setAssets(prev => prev.map(a => a.id === updatedAsset.id ? updatedAsset : a));
   };
 
   const handleDeleteAsset = (id: string) => {
@@ -104,8 +147,40 @@ export default function App() {
     setUsers(prev => [newUsr, ...prev]);
   };
 
-  const handleToggleVm = (id: string, nextState: 'RUNNING' | 'STOPPED') => {
+  const handleUpdateUser = (updatedUser: ADUser) => {
+    setUsers(prev => prev.map(u => u.id === updatedUser.id ? updatedUser : u));
+  };
+
+  const handleDeleteUser = (id: string) => {
+    setUsers(prev => prev.filter(u => u.id !== id));
+  };
+
+  const handleToggleVm = (id: string, nextState: 'RUNNING' | 'STOPPED' | 'PAUSED') => {
     setVms(prev => prev.map(vm => vm.id === id ? { ...vm, status: nextState } : vm));
+  };
+
+  const handleAddVm = (newVm: VirtualMachine) => {
+    setVms(prev => [newVm, ...prev]);
+  };
+
+  const handleUpdateVm = (updatedVm: VirtualMachine) => {
+    setVms(prev => prev.map(vm => vm.id === updatedVm.id ? updatedVm : vm));
+  };
+
+  const handleDeleteVm = (id: string) => {
+    setVms(prev => prev.filter(vm => vm.id !== id));
+  };
+
+  const handleAddHost = (newHost: HostServer) => {
+    setHosts(prev => [...prev, newHost]);
+  };
+
+  const handleUpdateHost = (updatedHost: HostServer) => {
+    setHosts(prev => prev.map(h => h.id === updatedHost.id ? updatedHost : h));
+  };
+
+  const handleDeleteHost = (id: string) => {
+    setHosts(prev => prev.filter(h => h.id !== id));
   };
 
   const handleTriggerBackupRun = (id: string, s: 'SUCCESS' | 'WARNING' | 'FAILED') => {
@@ -291,6 +366,7 @@ export default function App() {
               isPersian={isPersian} 
               assets={assets}
               onAddAsset={handleAddAsset}
+              onUpdateAsset={handleUpdateAsset}
               onDeleteAsset={handleDeleteAsset}
               currentUser={currentUser}
             />
@@ -302,6 +378,10 @@ export default function App() {
               isPersian={isPersian} 
               users={users}
               onAddUser={handleAddUser}
+              onUpdateUser={handleUpdateUser}
+              onDeleteUser={handleDeleteUser}
+              adConfig={adConfig}
+              onUpdateAdConfig={handleUpdateAdConfig}
               syncAdLogs={syncAdLogs}
               onTriggerSync={setSyncAdLogs}
               currentUser={currentUser}
@@ -315,6 +395,13 @@ export default function App() {
               t={t} 
               isPersian={isPersian} 
               vms={vms}
+              onAddVm={handleAddVm}
+              onUpdateVm={handleUpdateVm}
+              onDeleteVm={handleDeleteVm}
+              hosts={hosts}
+              onAddHost={handleAddHost}
+              onUpdateHost={handleUpdateHost}
+              onDeleteHost={handleDeleteHost}
               switches={INITIAL_SWITCHES}
               onToggleVm={handleToggleVm}
               currentUser={currentUser}

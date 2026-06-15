@@ -170,3 +170,27 @@ export interface EvidenceFile {
   referenceId?: string; // Links to NC, Audit, Risk or Change ID
   fileSizeMb: number;
 }
+
+export interface HostServer {
+  id: string;
+  name: string;
+  rackLocation: string;
+  isPrimary: boolean;
+  statusType: 'PRIMARY' | 'WARNING' | 'ALERT';
+  cpuCoresUsed: number;
+  cpuCoresTotal: number;
+  ramGbUsed: number;
+  ramGbTotal: number;
+  statusMessage: string;
+}
+
+export interface ADConfig {
+  ldapHost: string;
+  ldapPort: string;
+  baseDn: string;
+  bindUsername: string;
+  domainFqdn: string;
+  pwMinLength: number;
+  mfaEnforced: boolean;
+}
+

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { UserCheck, RefreshCw, Layers, ShieldAlert, BadgeInfo, CheckCircle, Search, UserPlus, Users, Key } from 'lucide-react';
-import { ADUser } from '../types';
+import { UserCheck, RefreshCw, Layers, ShieldAlert, BadgeInfo, CheckCircle, Search, UserPlus, Users, Key, Edit3, Settings, Trash2, X } from 'lucide-react';
+import { ADUser, ADConfig } from '../types';
 import { Translations } from '../locales';
 
 interface PortalUser {
@@ -14,8 +14,12 @@ interface DomainAccessControlProps {
   isPersian: boolean;
   users: ADUser[];
   onAddUser: (user: ADUser) => void;
+  onUpdateUser: (updatedUser: ADUser) => void;
+  onDeleteUser: (id: string) => void;
+  adConfig: ADConfig;
+  onUpdateAdConfig: (updatedConfig: ADConfig) => void;
   syncAdLogs: string[];
-  onTriggerSync: (logs: string[]) => void;
+  onTriggerSync: any;
   currentUser: PortalUser;
   operators: PortalUser[];
   onSetOperators: React.Dispatch<React.SetStateAction<PortalUser[]>>;
@@ -26,6 +30,10 @@ export default function DomainAccessControl({
   isPersian,
   users,
   onAddUser,
+  onUpdateUser,
+  onDeleteUser,
+  adConfig,
+  onUpdateAdConfig,
   syncAdLogs,
   onTriggerSync,
   currentUser,
@@ -45,6 +53,87 @@ export default function DomainAccessControl({
   const [opFullName, setOpFullName] = useState('');
   const [opUsername, setOpUsername] = useState('');
   const [opRole, setOpRole] = useState<'ADMIN' | 'MANAGER' | 'EXPERT'>('EXPERT');
+
+  // AD config inline editing states
+  const [showConfigEdit, setShowConfigEdit] = useState(false);
+  const [cfgHost, setCfgHost] = useState(adConfig.ldapHost);
+  const [cfgPort, setCfgPort] = useState(adConfig.ldapPort);
+  const [cfgBase, setCfgBase] = useState(adConfig.baseDn);
+  const [cfgUser, setCfgUser] = useState(adConfig.bindUsername);
+  const [cfgFqdn, setCfgFqdn] = useState(adConfig.domainFqdn);
+  const [cfgPwLen, setCfgPwLen] = useState(adConfig.pwMinLength);
+  const [cfgMfa, setCfgMfa] = useState(adConfig.mfaEnforced);
+
+  // Individual AD User inline editing modular states
+  const [editingUser, setEditingUser] = useState<ADUser | null>(null);
+  const [editFullName, setEditFullName] = useState('');
+  const [editUsername, setEditUsername] = useState('');
+  const [editDept, setEditDept] = useState('');
+  const [editIsAdmin, setEditIsAdmin] = useState(false);
+  const [editMfa, setEditMfa] = useState(false);
+  const [editStatus, setEditStatus] = useState<'ACTIVE' | 'DISABLED'>('ACTIVE');
+
+  const startEditingUser = (user: ADUser) => {
+    if (currentUser.role === 'MANAGER') {
+      alert(isPersian ? 'خطا: شما سطح دسترسی بازبین ممیزی (مدیر) دارید و مجاز به ویرایش پرسنل نیستید.' : 'Error: Managers reside in read-only audit roles.');
+      return;
+    }
+    setEditingUser(user);
+    setEditFullName(user.fullName);
+    setEditUsername(user.username);
+    setEditDept(user.department);
+    setEditIsAdmin(user.isDomainAdmin);
+    setEditMfa(user.mfaEnabled);
+    setEditStatus(user.status);
+  };
+
+  const saveUserEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingUser) return;
+    
+    onUpdateUser({
+      ...editingUser,
+      fullName: editFullName,
+      username: editUsername,
+      department: editDept,
+      isDomainAdmin: editIsAdmin,
+      mfaEnabled: editMfa,
+      status: editStatus,
+      lastSync: new Date().toLocaleDateString()
+    });
+    setEditingUser(null);
+    alert(isPersian ? 'اطلاعات پرسنل در دایرکتوری با موفقیت اصلاح شد.' : 'Personnel Active Directory properties overridden successfully.');
+  };
+
+  const handleToggleConfigForm = () => {
+    setCfgHost(adConfig.ldapHost);
+    setCfgPort(adConfig.ldapPort);
+    setCfgBase(adConfig.baseDn);
+    setCfgUser(adConfig.bindUsername);
+    setCfgFqdn(adConfig.domainFqdn);
+    setCfgPwLen(adConfig.pwMinLength);
+    setCfgMfa(adConfig.mfaEnforced);
+    setShowConfigEdit(!showConfigEdit);
+  };
+
+  const saveConfigEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (currentUser.role === 'MANAGER') {
+      alert(isPersian ? 'خطا: سطح دسترسی شما برای تغییر تنظیمات AD ناکافی است.' : 'Error: Viewer-only administrators cannot override directory connection layouts.');
+      return;
+    }
+    onUpdateAdConfig({
+      ldapHost: cfgHost,
+      ldapPort: cfgPort,
+      baseDn: cfgBase,
+      bindUsername: cfgUser,
+      domainFqdn: cfgFqdn,
+      pwMinLength: Number(cfgPwLen),
+      mfaEnforced: cfgMfa,
+    });
+    setShowConfigEdit(false);
+    alert(isPersian ? 'تنظیمات همگام‌ساز اکتیو دایرکتوری با موفقیت ذخیره و در شبکه اعمال شد.' : 'Secure connection matrix rules saved and reloaded across LDAP controllers.');
+  };
 
   // Sync handshaker with Express backend
   const handleAdSync = async () => {
@@ -284,29 +373,156 @@ export default function DomainAccessControl({
       </div>
 
       {/* 2. Upper Sync trigger board */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl text-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div className="space-y-1.5 flex-1">
-          <h3 className="text-sm font-bold text-slate-200 flex items-center gap-2">
-            <Layers className="w-5 h-5 text-indigo-400" />
-            {isPersian ? 'ارتباط فعال همگام‌ساز Active Directory LDAP' : 'Active Directory Active LDAP Synchronization Broker'}
-          </h3>
-          <p className="text-xs text-slate-400">
-            {isPersian 
-              ? 'تایید دسترسی کلاینت‌ها، همگام‌سازی توکن دامنه‌ها و ماتریس احراز هویت دوعاملی (MFA) ۲۵۰ کاربر سازمانی با کنترل لایه‌ای.'
-              : 'Syncing LDAP directory profiles, active credentials mapping, and MFA enforcement states.'}
-          </p>
-        </div>
+      {showConfigEdit ? (
+        <form onSubmit={saveConfigEdit} className="bg-slate-900 border border-indigo-500/30 rounded-2xl p-6 shadow-xl text-slate-100 space-y-4">
+          <div className="flex justify-between items-center border-b border-slate-800 pb-3">
+            <h3 className="text-sm font-bold text-slate-200 flex items-center gap-2">
+              <Settings className="w-5 h-5 text-indigo-400" />
+              {isPersian ? 'تنظیمات پیشرفته سرور Active Directory LDAP' : 'Secure LDAP Connect Configuration Matrix'}
+            </h3>
+            <button
+              type="button"
+              onClick={() => setShowConfigEdit(false)}
+              className="p-1 hover:bg-slate-800 rounded text-slate-450 hover:text-white transition cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
 
-        <button
-          onClick={handleAdSync}
-          disabled={syncing}
-          className="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:bg-emerald-800/50 text-white font-semibold rounded-xl text-xs transition-all duration-200"
-          id="btn-sync-ad"
-        >
-          <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
-          {syncing ? (isPersian ? 'در حال اتصال ایمن...' : 'Binding securely...') : t.simulateAdSync}
-        </button>
-      </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+            <div className="space-y-1">
+              <label className="text-[10px] text-slate-400 block">{isPersian ? 'آدرس سرور اکتیو (Host/IP)' : 'LDAP Domain Host'}</label>
+              <input
+                type="text"
+                required
+                value={cfgHost}
+                onChange={(e) => setCfgHost(e.target.value)}
+                className="w-full px-2.5 py-2 bg-slate-950 border border-slate-800 rounded text-slate-250 font-mono outline-none focus:border-indigo-500"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-[10px] text-slate-400 block">{isPersian ? 'پورت امن (Secure Port)' : 'LDAP S-Port'}</label>
+              <input
+                type="text"
+                required
+                value={cfgPort}
+                onChange={(e) => setCfgPort(e.target.value)}
+                className="w-full px-2.5 py-2 bg-slate-950 border border-slate-800 rounded text-slate-250 font-mono outline-none focus:border-indigo-500"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-[10px] text-slate-400 block">{isPersian ? 'دامنه سازمانی (FQDN)' : 'Active Domain FQDN'}</label>
+              <input
+                type="text"
+                required
+                value={cfgFqdn}
+                onChange={(e) => setCfgFqdn(e.target.value)}
+                className="w-full px-2.5 py-2 bg-slate-950 border border-slate-800 rounded text-slate-250 font-mono outline-none focus:border-indigo-500"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-[10px] text-slate-400 block">{isPersian ? 'بند اتصال (Bind CN)' : 'Binder Account Username'}</label>
+              <input
+                type="text"
+                required
+                value={cfgUser}
+                onChange={(e) => setCfgUser(e.target.value)}
+                className="w-full px-2.5 py-2 bg-slate-950 border border-slate-800 rounded text-slate-250 font-sans outline-none focus:border-indigo-500"
+              />
+            </div>
+
+            <div className="space-y-1 md:col-span-2">
+              <label className="text-[10px] text-slate-400 block">{isPersian ? 'مسیر لایه‌ای تنه اصلی (Base DN)' : 'LDAP Base Distinguished Name (DN)'}</label>
+              <input
+                type="text"
+                required
+                value={cfgBase}
+                onChange={(e) => setCfgBase(e.target.value)}
+                className="w-full px-2.5 py-2 bg-slate-950 border border-slate-800 rounded text-slate-250 font-mono outline-none focus:border-indigo-500"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-[10px] text-slate-400 block">{isPersian ? 'حداقل طول پسورد' : 'Min Password Length'}</label>
+              <input
+                type="number"
+                min="6"
+                required
+                value={cfgPwLen}
+                onChange={(e) => setCfgPwLen(Number(e.target.value))}
+                className="w-full px-2.5 py-2 bg-slate-950 border border-slate-800 rounded text-slate-250 font-sans outline-none focus:border-indigo-500"
+              />
+            </div>
+
+            <div className="flex items-center gap-2 pt-5">
+              <input
+                type="checkbox"
+                id="cfg-mfa"
+                checked={cfgMfa}
+                onChange={(e) => setCfgMfa(e.target.checked)}
+                className="rounded text-indigo-600 focus:ring-0 bg-slate-950 border-slate-800 w-4 h-4 cursor-pointer"
+              />
+              <label htmlFor="cfg-mfa" className="text-[11px] text-slate-350 select-none cursor-pointer">
+                {isPersian ? 'اجبار احراز هویت دوعاملی (MFA)' : 'Force Dual-Factor Enforce'}
+              </label>
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2 border-t border-slate-800">
+            <button
+              type="button"
+              onClick={() => setShowConfigEdit(false)}
+              className="px-4 py-2 bg-slate-800 hover:bg-slate-750 text-slate-250 font-semibold rounded-xl text-xs transition cursor-pointer"
+            >
+              {isPersian ? 'انصراف' : 'Cancel'}
+            </button>
+            <button
+              type="submit"
+              className="px-5 py-2 bg-indigo-600 hover:bg-indigo-550 text-white font-semibold rounded-xl text-xs transition cursor-pointer"
+            >
+              {isPersian ? 'بروزرسانی نود AD' : 'Update Binding Matrix'}
+            </button>
+          </div>
+        </form>
+      ) : (
+        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl text-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div className="space-y-1.5 flex-1">
+            <h3 className="text-sm font-bold text-slate-200 flex items-center gap-2">
+              <Layers className="w-5 h-5 text-indigo-400" />
+              {isPersian ? 'ارتباط فعال همگام‌ساز Active Directory LDAP' : 'Active Directory Active LDAP Synchronization Broker'}
+            </h3>
+            <p className="text-xs text-slate-400">
+              {isPersian 
+                ? `کانفیک فعال همگام‌ساز روی میزبان امن ${adConfig.ldapHost}:${adConfig.ldapPort} می‌باشد FQDN: ${adConfig.domainFqdn}`
+                : `LDAP secure agent is active on bound server host ${adConfig.ldapHost}:${adConfig.ldapPort} FQDN: ${adConfig.domainFqdn}`}
+            </p>
+          </div>
+
+          <div className="flex gap-2 w-full md:w-auto self-end md:self-auto">
+            <button
+              onClick={handleToggleConfigForm}
+              className="flex items-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-slate-755 text-slate-200 font-semibold rounded-xl text-xs transition-colors cursor-pointer"
+              title="Configure LDAP binding"
+            >
+              <Settings className="w-4 h-4 text-indigo-400" />
+              <span>{isPersian ? 'ویرایش تنظیمات دسترسی AD' : 'Edit Access Settings'}</span>
+            </button>
+
+            <button
+              onClick={handleAdSync}
+              disabled={syncing}
+              className="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:bg-emerald-800/50 text-white font-semibold rounded-xl text-xs transition-all duration-200 cursor-pointer"
+              id="btn-sync-ad"
+            >
+              <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
+              {syncing ? (isPersian ? 'در حال اتصال ایمن...' : 'Binding securely...') : t.simulateAdSync}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Terminal sync logs output */}
       {syncAdLogs.length > 0 && (
@@ -350,7 +566,9 @@ export default function DomainAccessControl({
                   <th className="py-2.5 px-2">{isPersian ? 'واحد سازمانی' : 'OU / Department'}</th>
                   <th className="py-2.5 px-2">{isPersian ? 'نقش ممتاز / ادمین' : 'Domain Admin'}</th>
                   <th className="py-2.5 px-2">MFA Status</th>
+                  <th className="py-2.5 px-2 text-center">{isPersian ? 'وضعیت اکانت' : 'AD Status'}</th>
                   <th className="py-2.5 px-2 text-right">{t.lastSync}</th>
+                  <th className="py-2.5 px-2 text-center">{isPersian ? 'عملیات' : 'Actions'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -375,7 +593,41 @@ export default function DomainAccessControl({
                         <CheckCircle className="w-3.5 h-3.5" /> {u.mfaEnabled ? 'ACTIVE' : 'DISABLED'}
                       </span>
                     </td>
+                    <td className="py-3 px-2 text-center">
+                      <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${
+                        u.status === 'ACTIVE' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-450'
+                      }`}>
+                        {u.status || 'ACTIVE'}
+                      </span>
+                    </td>
                     <td className="py-3 px-2 text-right font-mono text-slate-400 text-[10px]">{u.lastSync}</td>
+                    <td className="py-3 px-2 text-center">
+                      <div className="flex items-center justify-center gap-1.5">
+                        <button
+                          onClick={() => startEditingUser(u)}
+                          className="p-1 text-indigo-400 hover:text-white hover:bg-slate-850 rounded transition cursor-pointer"
+                          title={isPersian ? 'ویرایش مشخصات' : 'Edit directory attributes'}
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          onClick={() => {
+                            if (currentUser.role === 'MANAGER') {
+                              alert(isPersian ? 'خطا: مدیر فاقد دسترسی حذف است.' : 'Error: Managers cannot delete entries.');
+                              return;
+                            }
+                            if (confirm(isPersian ? `آیا از حذف دائم حساب ${u.fullName} از Active Directory اطمینان دارید؟` : `Remove ${u.fullName} from directory?`)) {
+                              onDeleteUser(u.id);
+                              alert(isPersian ? 'پرسنل مربوطه از دایره دامین خارج شد.' : 'User deleted.');
+                            }
+                          }}
+                          className="p-1 text-red-500 hover:text-red-400 hover:bg-slate-850 rounded transition cursor-pointer"
+                          title={isPersian ? 'حذف اکانت' : 'Remove Account Object'}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -471,6 +723,120 @@ export default function DomainAccessControl({
           </div>
         </div>
       </div>
+
+      {/* 3. Infinite Edit AD User overlay modal */}
+      {editingUser && (
+        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fade-in" dir={isPersian ? 'rtl' : 'ltr'}>
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl max-w-md w-full space-y-4 text-right">
+            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
+              <h3 className="text-sm font-bold text-slate-200 flex items-center gap-2">
+                <Edit3 className="w-5 h-5 text-indigo-400" />
+                {isPersian ? 'ویرایش مشخصات پرسنل در اکتیودایرکتوری' : 'Edit AD Access Profile'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setEditingUser(null)}
+                className="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-white transition cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={saveUserEdit} className="space-y-3.5">
+              <div className="space-y-1">
+                <label className="text-xs text-slate-400 block text-right">{isPersian ? 'نام و نام خانوادگی' : 'Full Name'}</label>
+                <input
+                  type="text"
+                  required
+                  value={editFullName}
+                  onChange={(e) => setEditFullName(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 focus:border-indigo-500 font-sans outline-none text-right"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs text-slate-400 block text-right">{isPersian ? 'شناسه کاربری (sAMAccountName)' : 'Domain username'}</label>
+                <input
+                  type="text"
+                  required
+                  value={editUsername}
+                  onChange={(e) => setEditUsername(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 focus:border-indigo-500 font-mono outline-none text-right"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs text-slate-400 block text-right">{isPersian ? 'دپارتمان / واحد کاری' : 'Organization Department'}</label>
+                <select
+                  value={editDept}
+                  onChange={(e) => setEditDept(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 focus:border-indigo-500 font-sans outline-none"
+                >
+                  <option value="فناوری اطلاعات و امنیت">{isPersian ? 'فناوری اطلاعات و امنیت' : 'Security / IT Ops'}</option>
+                  <option value="مالی و تضمین کیفیت">{isPersian ? 'مالی و تضمین کیفیت' : 'Financial / Quality'}</option>
+                  <option value="منابع انسانی و توسعه">{isPersian ? 'منابع انسانی و توسعه' : 'HR & Sales'}</option>
+                </select>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs text-slate-400 block text-right">{isPersian ? 'وضعیت حساب کاربری دامین' : 'AD Acc Status'}</label>
+                <select
+                  value={editStatus}
+                  onChange={(e) => setEditStatus(e.target.value as 'ACTIVE' | 'DISABLED')}
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 focus:border-indigo-500 font-sans outline-none"
+                >
+                  <option value="ACTIVE">{isPersian ? 'فعال (ACTIVE)' : 'Active Account'}</option>
+                  <option value="DISABLED">{isPersian ? 'غیرفعال (DISABLED)' : 'Disabled Account'}</option>
+                </select>
+              </div>
+
+              <div className="flex flex-col gap-2.5 pt-2 text-right">
+                <div className="flex items-center gap-2.5">
+                  <input
+                    type="checkbox"
+                    id="edit-chk-priv"
+                    checked={editIsAdmin}
+                    onChange={(e) => setEditIsAdmin(e.target.checked)}
+                    className="rounded bg-slate-950 border-slate-800 h-3.5 w-3.5 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                  />
+                  <label htmlFor="edit-chk-priv" className="text-xs text-slate-350 cursor-pointer select-none">
+                    {isPersian ? 'دسترسی ادمین ارشد دامنه (Domain Admin)' : 'Privileged domain status'}
+                  </label>
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  <input
+                    type="checkbox"
+                    id="edit-chk-mfa"
+                    checked={editMfa}
+                    onChange={(e) => setEditMfa(e.target.checked)}
+                    className="rounded bg-slate-950 border-slate-800 h-3.5 w-3.5 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                  />
+                  <label htmlFor="edit-chk-mfa" className="text-xs text-slate-350 cursor-pointer select-none">
+                    {isPersian ? 'الزام MFA برای ورود به شبکه' : 'Enforce dual factor login policy'}
+                  </label>
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setEditingUser(null)}
+                  className="px-4 py-2 bg-slate-800 hover:bg-slate-755 text-slate-300 font-semibold rounded-xl text-xs transition cursor-pointer"
+                >
+                  {isPersian ? 'انصراف' : 'Cancel'}
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 bg-indigo-600 hover:bg-indigo-550 text-white font-semibold rounded-xl text-xs transition cursor-pointer"
+                >
+                  {isPersian ? 'ذخیره تغییرات' : 'Commit Changes'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
